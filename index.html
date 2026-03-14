@@ -882,14 +882,18 @@ footer{
   <div class="cta-inner">
     <div class="cta-eyebrow">FOUNDING ACCESS — LIMITED</div>
     <h2 class="cta-h2">Ready to <em>Reign?</em></h2>
-    <p class="cta-sub">Join the first wave of brands on REIGNN. Leave your email — we'll reach out personally to get you onboarded.</p>
-    <form onsubmit="handleSubmit(event)">
-      <div class="email-wrap">
-        <input type="email" class="email-field" placeholder="your@email.com" required id="emailInput"/>
-        <button type="submit" class="email-btn">Request Access</button>
+    <p class="cta-sub">Join the first wave of brands on REIGNN. Leave your details — we reach out personally.</p>
+    <form onsubmit="handleSubmit(event)" id="accessForm">
+      <div id="formFields" style="display:flex;flex-direction:column;gap:12px;max-width:440px;margin:0 auto;position:relative">
+        <input type="text" class="email-field" placeholder="Your Name" required id="nameInput" style="text-align:left"/>
+        <input type="text" class="email-field" placeholder="Brand Name (optional)" id="brandInput" style="text-align:left"/>
+        <div style="display:flex;gap:10px">
+          <input type="email" class="email-field" placeholder="your@email.com" required id="emailInput" style="flex:1"/>
+          <button type="submit" class="email-btn" id="submitBtn">Request Access</button>
+        </div>
       </div>
       <div class="success-state" id="successMsg">
-        ✓ &nbsp;Received. We'll be in touch shortly.
+        &#10003; &nbsp;Received. We will be in touch shortly.
       </div>
       <p class="email-note">No spam. One email. We respond personally.</p>
     </form>
@@ -936,15 +940,36 @@ document.querySelectorAll('a,button,input').forEach(el => {
   });
 });
 
-// Email submit
-function handleSubmit(e) {
+// Email submit — Formspree
+async function handleSubmit(e) {
   e.preventDefault();
+  const btn   = document.getElementById('submitBtn');
+  const name  = document.getElementById('nameInput').value;
+  const brand = document.getElementById('brandInput').value;
   const email = document.getElementById('emailInput').value;
-  const leads = JSON.parse(localStorage.getItem('reignn_leads') || '[]');
-  leads.push({ email, time: new Date().toISOString() });
-  localStorage.setItem('reignn_leads', JSON.stringify(leads));
-  document.querySelector('.email-wrap').style.display = 'none';
-  document.getElementById('successMsg').style.display = 'block';
+
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('https://formspree.io/f/PASTE_YOUR_FORMSPREE_ID_HERE', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name, brand, email,
+        _subject: 'REIGNN Early Access Request — ' + name })
+    });
+
+    if (res.ok) {
+      document.getElementById('formFields').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    } else {
+      btn.textContent = 'Try Again';
+      btn.disabled = false;
+    }
+  } catch(err) {
+    btn.textContent = 'Try Again';
+    btn.disabled = false;
+  }
 }
 
 // Scroll reveal
